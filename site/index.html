@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emby-proxy-lite · Emby 反向代理</title>
+<meta name="description" content="轻量的 Emby / Jellyfin / Cuvee 反向代理，支持多站路径入口、独立端口、图片缓存与流量统计。提供 Docker 多架构镜像与各平台安装包。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a33; --card:#151f3a; --bd:#26324f;
+  --tx:#e8edf7; --mut:#9aa8c4; --acc:#5b9dff; --acc2:#7c5cff;
+  --ok:#3ddc97; --warn:#ffb454; --code:#0d1428;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f6f8fc; --bg2:#eef2fa; --card:#ffffff; --bd:#dde4f0;
+    --tx:#16203a; --mut:#5c6b88; --acc:#2563eb; --acc2:#7c3aed;
+    --ok:#0f9d58; --warn:#b45309; --code:#f2f5fb;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--tx);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--acc); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:960px; margin:0 auto; padding:0 20px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+
+/* header */
+header{
+  position:sticky; top:0; z-index:20;
+  backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--bd);
+}
+.nav{display:flex; align-items:center; gap:20px; height:58px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; letter-spacing:.2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.nav .links{margin-left:auto; display:flex; gap:18px; font-size:14px}
+.nav .links a{color:var(--mut)}
+.nav .links a:hover{color:var(--tx); text-decoration:none}
+@media (max-width:680px){ .nav .links{display:none} }
+
+/* hero */
+.hero{
+  padding:72px 0 56px; text-align:center; position:relative; overflow:hidden;
+  background:
+    radial-gradient(700px 320px at 50% -12%, color-mix(in srgb,var(--acc) 22%,transparent), transparent 70%),
+    radial-gradient(520px 260px at 82% 8%, color-mix(in srgb,var(--acc2) 16%,transparent), transparent 70%);
+}
+.hero h1{
+  font-size:clamp(30px,6vw,46px); margin:0 0 14px; line-height:1.2; letter-spacing:-.5px;
+  background:linear-gradient(100deg,var(--tx),var(--acc));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p.lead{color:var(--mut); max-width:640px; margin:0 auto 26px; font-size:17px}
+.badges{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:30px}
+.badge{
+  font-size:12.5px; padding:4px 11px; border-radius:999px;
+  border:1px solid var(--bd); background:var(--card); color:var(--mut);
+}
+.badge b{color:var(--tx); font-weight:600}
+.cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 22px; border-radius:10px; font-weight:600; font-size:15px;
+  border:1px solid transparent; transition:transform .15s ease, opacity .15s ease;
+}
+.btn:hover{transform:translateY(-1px); text-decoration:none; opacity:.92}
+.btn.primary{background:linear-gradient(100deg,var(--acc),var(--acc2)); color:#fff}
+.btn.ghost{background:var(--card); border-color:var(--bd); color:var(--tx)}
+
+/* sections */
+section{padding:52px 0; border-top:1px solid var(--bd)}
+h2{font-size:24px; margin:0 0 8px; letter-spacing:-.2px}
+h2 .num{color:var(--acc); font-size:14px; font-weight:700; margin-right:10px; vertical-align:2px}
+.sub{color:var(--mut); margin:0 0 26px; font-size:15px}
+
+/* cards */
+.grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{
+  background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:20px;
+}
+.card h3{margin:0 0 6px; font-size:15.5px}
+.card p{margin:0; color:var(--mut); font-size:14px}
+.card .ico{font-size:20px; margin-bottom:10px; display:block}
+
+/* code */
+.code{
+  position:relative; background:var(--code); border:1px solid var(--bd);
+  border-radius:12px; margin:0 0 14px; overflow:hidden;
+}
+.code .bar{
+  display:flex; align-items:center; gap:8px; padding:8px 12px;
+  border-bottom:1px solid var(--bd); font-size:12.5px; color:var(--mut);
+}
+.code .bar .name{font-family:ui-monospace,monospace}
+.copy{
+  margin-left:auto; background:transparent; border:1px solid var(--bd); color:var(--mut);
+  border-radius:6px; padding:3px 9px; font-size:12px; cursor:pointer;
+}
+.copy:hover{color:var(--tx); border-color:var(--acc)}
+.code pre{margin:0; padding:14px 16px; overflow-x:auto; font-size:13.5px; line-height:1.65}
+.code pre code{color:var(--tx)}
+.tok-c{color:#7b8aa8}      /* comment */
+.tok-k{color:#ff9d6b}      /* key */
+.tok-s{color:#8fd694}      /* string */
+.tok-n{color:#c792ea}      /* number/flag */
+
+/* table */
+.tbl{width:100%; border-collapse:collapse; font-size:14.5px; overflow:hidden; border-radius:12px}
+.tbl th,.tbl td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--bd)}
+.tbl th{background:var(--bg2); color:var(--mut); font-weight:600; font-size:13px; letter-spacing:.3px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-family:ui-monospace,monospace; color:var(--acc); white-space:nowrap}
+.fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:2}
+.fname.missing{color:var(--mut); text-decoration:line-through}
+
+/* callout */
+.note{
+  display:flex; gap:12px; padding:14px 16px; border-radius:12px; font-size:14.5px;
+  border:1px solid color-mix(in srgb,var(--warn) 40%,var(--bd));
+  background:color-mix(in srgb,var(--warn) 9%,transparent);
+}
+.note .t{color:var(--warn); font-weight:700; flex:none}
+.note p{margin:0; color:var(--tx)}
+
+.steps{counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:12px}
+.steps li{
+  counter-increment:s; position:relative; padding:14px 16px 14px 52px;
+  background:var(--card); border:1px solid var(--bd); border-radius:12px; font-size:14.5px;
+}
+.steps li::before{
+  content:counter(s); position:absolute; left:16px; top:14px;
+  width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+  background:color-mix(in srgb,var(--acc) 18%,transparent); color:var(--acc);
+  font-size:12.5px; font-weight:700;
+}
+
+footer{padding:40px 0 60px; border-top:1px solid var(--bd); color:var(--mut); font-size:13.5px}
+footer .row{display:flex; gap:18px; flex-wrap:wrap; align-items:center}
+footer a{color:var(--mut)}
+footer a:hover{color:var(--tx)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="dot"></span>emby-proxy-lite</div>
+    <nav class="links">
+      <a href="#features">特性</a>
+      <a href="#start">快速开始</a>
+      <a href="#ports">端口</a>
+      <a href="#download">下载</a>
+      <a href="https://github.com/vruc/emby-lite-reverse-proxy">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Emby 反向代理，轻量到只有一个二进制</h1>
+    <p class="lead">
+      把多个 Emby / Jellyfin / Cuvee 站点收进一个入口，按路径或独立端口分流。
+      纯 Go 标准库实现，无第三方依赖，自带管理面与流量统计。
+    </p>
+    <div class="badges">
+      <span class="badge">版本 <b data-ver>0.8.0</b></span>
+      <span class="badge">镜像 <b>linux/amd64 · arm64</b></span>
+      <span class="badge">单文件 <b>约 4 MB</b></span>
+      <span class="badge">零依赖 <b>纯标准库</b></span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#start">开始部署</a>
+      <a class="btn ghost" data-latest-release href="https://github.com/vruc/emby-lite-reverse-proxy/releases/latest">下载安装包</a>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2><span class="num">01</span>主要特性</h2>
+    <div class="grid">
+      <div class="card"><span class="ico">🔀</span><h3>多站路径入口</h3><p>按 <code>/&lt;站点&gt;/</code> 分流，请求原样转发，只在 Host、路径前缀、代理层头与 3xx 上动手。</p></div>
+      <div class="card"><span class="ico">🔌</span><h3>独立端口</h3><p>给不接受带路径服务器地址的 App 单独开端口，根路径直通，端口随配置热增删。</p></div>
+      <div class="card"><span class="ico">🖼️</span><h3>图片缓存</h3><p>海报与封面落盘缓存，按 token 分键，带 TTL 与容量淘汰，减少回源压力。</p></div>
+      <div class="card"><span class="ico">📊</span><h3>流量统计</h3><p>按站点 × 小时累计，实时速率、分钟曲线、日/月合计与配额进度条。</p></div>
+      <div class="card"><span class="ico">🔐</span><h3>首次访问设密</h3><p>没有默认密码。首次打开管理面时设置并确认密码，之后立即要求登录。</p></div>
+      <div class="card"><span class="ico">🧭</span><h3>出站线路</h3><p>socks5 / socks5h / http / https 按站配置，支持按星期与时段的代理时间表。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2><span class="num">02</span>快速开始</h2>
+    <p class="sub">推荐用 Docker Compose，配置和数据都放在具名卷里。</p>
+
+    <div class="code">
+      <div class="bar"><span class="name">compose.yaml</span><button class="copy" data-copy>复制</button></div>
+<pre><code><span class="tok-k">services</span>:
+  <span class="tok-k">emby-proxy-lite</span>:
+    <span class="tok-k">image</span>: <span class="tok-s">vruc/emby-proxy-lite:latest</span>
+    <span class="tok-k">container_name</span>: <span class="tok-s">emby-proxy-lite</span>
+    <span class="tok-k">restart</span>: <span class="tok-s">unless-stopped</span>
+    <span class="tok-k">environment</span>:
+      <span class="tok-k">TZ</span>: <span class="tok-s">Asia/Shanghai</span>
+    <span class="tok-k">ports</span>:
+      - <span class="tok-s">"8922:8922"</span>   <span class="tok-c"># 播放器连接端口</span>
+      - <span class="tok-s">"8923:8923"</span>   <span class="tok-c"># 管理面：只在可信局域网开放</span>
+    <span class="tok-k">volumes</span>:
+      - <span class="tok-s">emby_proxy_lite_data:/data</span>
+
+<span class="tok-k">volumes</span>:
+  <span class="tok-k">emby_proxy_lite_data</span>:</code></pre>
+    </div>
+
+    <div class="code">
+      <div class="bar"><span class="name">docker run</span><button class="copy" data-copy>复制</button></div>
+<pre><code>docker run -d \
+  --name emby-proxy-lite \
+  --restart unless-stopped \
+  -e TZ=Asia/Shanghai \
+  -p 8922:8922 \
+  -p 8923:8923 \
+  -v emby_proxy_lite_data:/data \
+  vruc/emby-proxy-lite:latest</code></pre>
+    </div>
+
+    <p class="sub" style="margin-top:26px">首次设置管理密码：</p>
+    <ol class="steps">
+      <li>在<strong>本机或同一局域网</strong>的浏览器打开 <code>http://&lt;主机IP&gt;:8923/</code></li>
+      <li>输入管理密码（至少 6 个字符）并再次确认</li>
+      <li>保存后跳转登录页，用刚设置的密码登录，即可在面板里改站点</li>
+    </ol>
+
+    <div class="note" style="margin-top:22px">
+      <span class="t">注意</span>
+      <p>首次设置只接受来自回环、私有网段或链路本地地址的请求，公网来源会被拒绝。设置成功后该入口不会再次开放。</p>
+    </div>
+  </div>
+</section>
+
+<section id="ports">
+  <div class="wrap">
+    <h2><span class="num">03</span>端口与数据</h2>
+    <p class="sub">两个端口，一个数据目录，没有别的需要记。</p>
+    <table class="tbl">
+      <thead><tr><th>端口 / 路径</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>8922</td><td>数据面，播放器连接 <code>http://&lt;主机IP&gt;:8922/&lt;站点名&gt;/</code></td></tr>
+        <tr><td>8923</td><td>管理面：站点增删改、出站线路、流量统计、日志</td></tr>
+        <tr><td>/data</td><td>容器内持久化目录，必须挂载</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code" style="margin-top:22px">
+      <div class="bar"><span class="name">/data 结构</span></div>
+<pre><code>/data/config.json          <span class="tok-c"># 主配置：站点、线路、管理密码摘要</span>
+/data/data/imgcache/       <span class="tok-c"># 图片磁盘缓存</span>
+/data/data/traffic/        <span class="tok-c"># 流量统计（按天一个 JSON）</span>
+/data/logs/                <span class="tok-c"># app.log / access.log</span></code></pre>
+    </div>
+
+    <div class="note">
+      <span class="t">安全</span>
+      <p>不要把 8923 映射到公网。只想本机访问就写成 <code>127.0.0.1:8923:8923</code>；远程管理请走 SSH 隧道或 VPN。</p>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2><span class="num">04</span>下载</h2>
+    <p class="sub">不用 Docker 时，直接取对应平台的压缩包。</p>
+    <table class="tbl">
+      <thead><tr><th>平台</th><th>文件（点击直接下载）</th></tr></thead>
+      <tbody>
+        <tr><td>macOS</td><td>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_darwin_amd64.tar.gz">emby-proxy-lite_0.8.0_darwin_amd64.tar.gz</a><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_darwin_arm64.tar.gz">emby-proxy-lite_0.8.0_darwin_arm64.tar.gz</a>
+        </td></tr>
+        <tr><td>Linux</td><td>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_linux_amd64.tar.gz">emby-proxy-lite_0.8.0_linux_amd64.tar.gz</a><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_linux_arm64.tar.gz">emby-proxy-lite_0.8.0_linux_arm64.tar.gz</a><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_linux_amd64.run">emby-proxy-lite_0.8.0_linux_amd64.run</a><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_linux_arm64.run">emby-proxy-lite_0.8.0_linux_arm64.run</a>
+        </td></tr>
+        <tr><td>Windows</td><td>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_windows_amd64.zip">emby-proxy-lite_0.8.0_windows_amd64.zip</a><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_windows_arm64.zip">emby-proxy-lite_0.8.0_windows_arm64.zip</a>
+        </td></tr>
+        <tr><td>SHA256SUMS</td><td>
+          <a class="fname" data-asset="SHA256SUMS">SHA256SUMS</a>
+        </td></tr>
+      </tbody>
+    </table>
+
+    <div class="code" style="margin-top:22px">
+      <div class="bar"><span class="name">校验与安装</span><button class="copy" data-copy>复制</button></div>
+<pre><code data-vertext># 校验完整性
+shasum -a 256 -c SHA256SUMS
+
+# Linux 自解压安装（创建用户、装到 /opt、启用 systemd）
+chmod +x emby-proxy-lite_0.8.0_linux_amd64.run
+sudo ./emby-proxy-lite_0.8.0_linux_amd64.run</code></pre>
+    </div>
+
+    <div class="cta" style="justify-content:flex-start; margin-top:24px">
+      <a class="btn primary" data-latest-release href="https://github.com/vruc/emby-lite-reverse-proxy/releases/latest">前往 Releases</a>
+      <a class="btn ghost" href="https://github.com/vruc/emby-lite-reverse-proxy#readme">完整文档</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <span>© emby-proxy-lite</span>
+    <a href="https://github.com/vruc/emby-lite-reverse-proxy">发布仓库</a>
+    <a href="https://hub.docker.com/r/vruc/emby-proxy-lite">Docker Hub</a>
+    <a href="https://github.com/vruc/emby-lite-reverse-proxy/releases">Releases</a>
+    <span style="margin-left:auto">仅供个人自建使用</span>
+  </div>
+</footer>
+
+<script>
+/* 版本号与下载链接：读取最新 Release；接口失败时退回静态版本号并指向 Releases 页 */
+(function(){
+  var REPO = 'vruc/emby-lite-reverse-proxy';
+  var releases = 'https://github.com/' + REPO + '/releases';
+  function fallback(){
+    document.querySelectorAll('[data-asset]').forEach(function(el){
+      el.href = releases;
+      el.classList.add('missing');
+    });
+  }
+  if (!window.fetch) { fallback(); return; }
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+    headers: { Accept: 'application/vnd.github+json' }
+  })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(rel){
+      var v = String(rel.tag_name || '').replace(/^v/, '');
+      if (!v) throw new Error('no tag');
+      document.querySelectorAll('[data-ver]').forEach(function(el){ el.textContent = v; });
+      document.querySelectorAll('[data-vertext]').forEach(function(el){
+        el.textContent = el.textContent.replace(
+          /emby-proxy-lite_[0-9]+\.[0-9]+\.[0-9]+/g, 'emby-proxy-lite_' + v);
+      });
+      var urls = {};
+      (rel.assets || []).forEach(function(a){ urls[a.name] = a.browser_download_url; });
+      document.querySelectorAll('[data-asset]').forEach(function(el){
+        var name = el.getAttribute('data-asset').replace(/\{v\}/g, v);
+        el.textContent = name;
+        if (urls[name]) { el.href = urls[name]; el.classList.remove('missing'); }
+        else { el.href = releases; el.classList.add('missing'); }
+      });
+      document.querySelectorAll('[data-latest-release]').forEach(function(el){ el.href = rel.html_url; });
+    })
+    .catch(fallback);
+})();
+
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var box = btn.closest('.code').querySelector('pre');
+    var text = box.innerText;
+    var done = function(){
+      var old = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(function(){ btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){});
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ Emby / Jellyfin / Cuvee 的轻量反向代理，本仓库是**发布仓库**：�
 - 源码仓库为私有仓库 `vruc/emby-lite`，代码不在此同步。
 - Docker 镜像发布在 [`vruc/emby-proxy-lite`](https://hub.docker.com/r/vruc/emby-proxy-lite)。
 - 安装包由源码仓库的 GitHub Actions 在推送 `v*` 标签时自动构建并上传到本仓库的 Release。
+- 图文介绍与快速开始：**https://vruc.github.io/emby-lite-reverse-proxy/**
 
 > ⚠️ 管理端口 `8923` 只应在可信局域网可达。**不要把它映射到公网**，首次设置密码前尤其重要。
 
