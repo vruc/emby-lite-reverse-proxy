@@ -1,6 +1,6 @@
 # emby-lite-reverse-proxy
 
-Emby / Jellyfin / Cuvee 的轻量反向代理，本仓库是**发布仓库**：存放各平台安装包与使用说明。
+Cuvee / Emby / Jellyfin 的轻量反向代理，本仓库是**发布仓库**：存放各平台安装包与使用说明。
 
 - 源码仓库为私有仓库 `vruc/emby-lite`，代码不在此同步。
 - Docker 镜像发布在 [`vruc/emby-proxy-lite`](https://hub.docker.com/r/vruc/emby-proxy-lite)。
