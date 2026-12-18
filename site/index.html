@@ -120,6 +120,7 @@ h2 .num{color:var(--acc); font-size:14px; font-weight:700; margin-right:10px; ve
 .tbl td:first-child{font-family:ui-monospace,monospace; color:var(--acc); white-space:nowrap}
 .fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:2}
 .fname.missing{color:var(--mut); text-decoration:line-through}
+.tbl .abi{color:var(--mut); font-size:12px; font-family:ui-monospace,monospace}
 
 /* callout */
 .note{
@@ -278,7 +279,7 @@ footer a:hover{color:var(--tx)}
 <section id="download">
   <div class="wrap">
     <h2><span class="num">04</span>下载</h2>
-    <p class="sub">不用 Docker 时，直接取对应平台的压缩包。</p>
+    <p class="sub">不用 Docker 时，直接取对应平台的压缩包；安卓取 APK。</p>
     <table class="tbl">
       <thead><tr><th>平台</th><th>文件（点击直接下载）</th></tr></thead>
       <tbody>
@@ -295,6 +296,13 @@ footer a:hover{color:var(--tx)}
         <tr><td>Windows</td><td>
           <a class="fname" data-asset="emby-proxy-lite_{v}_windows_amd64.zip">emby-proxy-lite_0.8.2_windows_amd64.zip</a><br>
           <a class="fname" data-asset="emby-proxy-lite_{v}_windows_arm64.zip">emby-proxy-lite_0.8.2_windows_arm64.zip</a>
+        </td></tr>
+        <tr><td>Android<br><span class="abi">7.0+</span></td><td>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_android_universal.apk">emby-proxy-lite_0.8.2_android_universal.apk</a> <span class="abi">通用</span><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_android_arm64.apk">emby-proxy-lite_0.8.2_android_arm64.apk</a> <span class="abi">arm64-v8a</span><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_android_armeabi-v7a.apk">emby-proxy-lite_0.8.2_android_armeabi-v7a.apk</a> <span class="abi">armeabi-v7a</span><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_android_x86_64.apk">emby-proxy-lite_0.8.2_android_x86_64.apk</a> <span class="abi">x86_64</span><br>
+          <a class="fname" data-asset="emby-proxy-lite_{v}_android_x86.apk">emby-proxy-lite_0.8.2_android_x86.apk</a> <span class="abi">x86</span>
         </td></tr>
         <tr><td>SHA256SUMS</td><td>
           <a class="fname" data-asset="SHA256SUMS">SHA256SUMS</a>

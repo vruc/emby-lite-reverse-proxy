@@ -217,13 +217,14 @@ docker run --rm -v emby_proxy_lite_data:/data -v "$PWD":/backup \
 
 ## 七、平台安装包
 
-不使用 Docker 时，可在 [Releases](https://github.com/vruc/emby-lite-reverse-proxy/releases) 下载对应平台的压缩包：
+不使用 Docker 时，可在 [Releases](https://github.com/vruc/emby-lite-reverse-proxy/releases) 下载对应平台的压缩包，安卓取 APK（Android 7.0+）：
 
 | 平台 | 文件 |
 |---|---|
 | macOS | `emby-proxy-lite_<版本>_darwin_amd64.tar.gz` / `_arm64` |
 | Linux | `emby-proxy-lite_<版本>_linux_amd64.tar.gz` / `_arm64`，另有 `.run` 自解压安装包 |
 | Windows | `emby-proxy-lite_<版本>_windows_amd64.zip` / `_arm64` |
+| Android | `emby-proxy-lite_<版本>_android_universal.apk`（4 ABI 通用）；或 `_android_arm64.apk`（arm64-v8a）、`_android_armeabi-v7a.apk`、`_android_x86_64.apk`、`_android_x86.apk` |
 
 下载后校验完整性：
 
