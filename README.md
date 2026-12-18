@@ -178,23 +178,23 @@ docker restart emby-proxy-lite
 | 标签 | 含义 |
 |---|---|
 | `latest` | 最新稳定版 |
-| `0.8.1` | 固定版本，生产环境建议用它 |
+| `0.8.2` | 固定版本，生产环境建议用它 |
 | `0.8` | 该次版本的最新补丁 |
 
 镜像同时提供 `linux/amd64` 与 `linux/arm64`，Docker 会按宿主架构自动选择：
 
 ```bash
 # 指定架构（例如在 amd64 上准备 arm64 镜像）
-docker pull --platform linux/arm64 vruc/emby-proxy-lite:0.8.1
+docker pull --platform linux/arm64 vruc/emby-proxy-lite:0.8.2
 
 # 查看镜像包含哪些架构
-docker buildx imagetools inspect vruc/emby-proxy-lite:0.8.1
+docker buildx imagetools inspect vruc/emby-proxy-lite:0.8.2
 ```
 
 生产环境请固定版本，避免 `latest` 变动带来意外升级：
 
 ```yaml
-image: vruc/emby-proxy-lite:0.8.1
+image: vruc/emby-proxy-lite:0.8.2
 ```
 
 ---
